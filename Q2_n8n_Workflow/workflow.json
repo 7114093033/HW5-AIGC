@@ -1,0 +1,74 @@
+{
+  "name": "Webhook Summary & Translation (Mock-Friendly)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "summarize-translate",
+        "httpMethod": "POST",
+        "responseMode": "lastNode",
+        "options": {
+          "responseContentType": "application/json"
+        }
+      },
+      "id": "1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "summarize-translate-demo"
+    },
+    {
+      "parameters": {
+        "functionCode": "const input = $json.body?.text || $json.text || $json.message || '';\nconst summary = input ? `Summary: ${input.slice(0, 80)}...` : 'No text provided';\nconst translation = input ? `翻譯: ${input.slice(0, 50)}... (mock zh-TW)` : '無文字可翻譯';\nreturn [{ json: { summary, translation, length: input.length } }];"
+      },
+      "id": "2",
+      "name": "Function (Mock Summary/Translation)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "responseMode": "lastNode",
+        "responseBody": "={{$json}}",
+        "responseCode": 200,
+        "options": {
+          "responseContentType": "application/json"
+        }
+      },
+      "id": "3",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        820,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": [
+      {
+        "node": "Function (Mock Summary/Translation)",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Function (Mock Summary/Translation)": [
+      {
+        "node": "Respond to Webhook",
+        "type": "main",
+        "index": 0
+      }
+    ]
+  },
+  "settings": {},
+  "pinData": {},
+  "tags": []
+}
